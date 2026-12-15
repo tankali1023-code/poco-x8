@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Poco X8 Pro - Monitor</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: #0d0d0d;
+      color: #fff;
+      font-family: 'Segoe UI', sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+    .card {
+      width: 340px;
+      padding: 24px;
+      border-radius: 20px;
+      background: linear-gradient(145deg, #1a1a2e, #16213e);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, .5);
+    }
+    h1 { font-size: 16px; text-align: center; margin-bottom: 18px; color: #8be9fd; }
+    .temp-main {
+      text-align: center;
+      font-size: 52px;
+      font-weight: 800;
+      background: linear-gradient(90deg, #ff6b6b, #feca57);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 4px;
+    }
+    .unit { text-align: center; font-size: 13px; color: #888; margin-bottom: 18px; }
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      background: rgba(255, 255, 255, .05);
+      border-radius: 12px;
+    }
+    .row .icon { font-size: 20px; width: 28px; text-align: center; }
+    .row .label { flex: 1; font-size: 13px; color: #ccc; }
+    .row .value { font-size: 14px; font-weight: 700; color: #fff; }
+    .fan-section {
+      margin-top: 16px;
+      padding: 14px;
+      border-radius: 12px;
+      background: rgba(0, 200, 150, .08);
+      border: 1px solid rgba(0, 200, 150, .25);
+    }
+    .fan-section h3 { font-size: 13px; color: #00e6a0; margin-bottom: 10px; }
+    .fan-bar { height: 8px; background: #222; border-radius: 4px; overflow: hidden; margin-bottom: 8px; }
+    .fan-fill {
+      height: 100%;
+      width: 72%;
+      background: linear-gradient(90deg, #00e6a0, #00b4d8);
+      border-radius: 4px;
+      transition: width .5s;
+    }
+    .fan-info { display: flex; justify-content: space-between; font-size: 11px; color: #aaa; }
+    .btn-fan {
+      margin-top: 10px;
+      width: 100%;
+      padding: 10px;
+      border: none;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      background: linear-gradient(90deg, #00e6a0, #00b4d8);
+      color: #000;
+      cursor: pointer;
+    }
+    .btn-fan:active { transform: scale(.97); }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <h1>📱 POCO X8 Pro — Monitor</h1>
+    <div class="temp-main" id="mainTemp">32°C</div>
+    <div class="unit">Nhiệt độ thiết bị</div>
+
+    <div class="row">
+      <div class="icon">🔋</div>
+      <div class="label">Pin</div>
+      <div class="value" id="bat">100%</div>
+    </div>
+    <div class="row">
+      <div class="icon">⚙️</div>
+      <div class="label">CPU</div>
+      <div class="value" id="cpu">32°C</div>
+    </div>
+    <div class="row">
+      <div class="icon">🎮</div>
+      <div class="label">GPU</div>
+      <div class="value" id="gpu">35°C</div>
+    </div>
+    <div class="row">
+      <div class="icon">🧠</div>
+      <div class="label">RAM</div>
+      <div class="value" id="ram">34°C</div>
+    </div>
+
+    <div class="fan-section">
+      <h3>❄️ Quạt Tản Nhiệt</h3>
+      <div class="fan-bar">
+        <div class="fan-fill" id="fanBar"></div>
+      </div>
+      <div class="fan-info">
+        <span id="fanSpeed">72% tốc độ</span>
+        <span id="fanRpm">~4200 RPM</span>
+      </div>
+      <button class="btn-fan" id="fanBtn" onclick="toggleFan()">Tắt Quạt</button>
+    </div>
+  </div>
+
+  <script>
+    let fanOn = true;
+    let base = 32;
+
+    function tick() {
+      // Nếu bật quạt thì nhiệt giảm nhẹ, tắt quạt thì nhiệt tăng
+      const delta = fanOn ? (Math.random() - 0.55) * 1.2 : (Math.random() - 0.2) * 1.5;
+      base += delta;
+
+      if (base < 28) base = 28;
+      if (base > 45) base = 45;
+
+      const t = Math.round(base);
+      document.getElementById('mainTemp').textContent = t + '°C';
+      document.getElementById('cpu').textContent = (t + 2) + '°C';
+      document.getElementById('gpu').textContent = (t + 5) + '°C';
+      document.getElementById('ram').textContent = (t + 3) + '°C';
+
+      if (fanOn) {
+        const pct = Math.min(100, Math.max(30, Math.round((t - 28) * 8 + 30)));
+        document.getElementById('fanBar').style.width = pct + '%';
+        document.getElementById('fanSpeed').textContent = pct + '% tốc độ';
+        document.getElementById('fanRpm').textContent = '~' + Math.round(pct * 58) + ' RPM';
+      } else {
+        document.getElementById('fanBar').style.width = '0%';
+        document.getElementById('fanSpeed').textContent = 'Tắt';
+        document.getElementById('fanRpm').textContent = '0 RPM';
+      }
+    }
+
+    function toggleFan() {
+      fanOn = !fanOn;
+      document.getElementById('fanBtn').textContent = fanOn ? 'Tắt Quạt' : 'Bật Quạt';
+      tick();
+    }
+
+    setInterval(tick, 1500);
+    tick();
+  </script>
+
+</body>
+</html>
